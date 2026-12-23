@@ -113,7 +113,7 @@ http://localhost:5000
 ### Clone the project
 
 ```bash
-git clone https://github.com/your-username/flask-log-monitor.git
+git clone https://github.com/alfiosalanitri/flask-log-monitor.git
 cd flask-log-monitor
 ```
 
