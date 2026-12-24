@@ -5,6 +5,7 @@ from flask import Flask, render_template, request, jsonify, redirect, url_for, f
 from flask_socketio import SocketIO
 from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
+import json
 import os
 import secrets
 import smtplib, ssl
@@ -119,6 +120,8 @@ def index():
 # ---------------------------------------------------------
 # Log reception
 # ---------------------------------------------------------
+LOG_LEVELS = {'debug', 'info', 'notice', 'warning', 'error', 'critical', 'alert', 'emergency', 'log'}
+
 @app.route('/log', methods=['POST'])
 def receive_log():
     auth_header = request.headers.get("Authorization", "")
@@ -131,8 +134,13 @@ def receive_log():
         return jsonify({"error": "Invalid token"}), 403
 
     data = request.get_json() or {}
-    message = data.get('message', '').strip() or 'Empty log'
-    level = (data.get('level') or 'info').lower()
+    message = data.get('message')
+    if not isinstance(message, str):
+        message = json.dumps(message) if message is not None else ''
+    message = message.strip() or 'Empty log'
+    level = str(data.get('level') or 'info').lower()
+    if level not in LOG_LEVELS:
+        level = 'log'
     context = data.get("context")
     if not isinstance(context, (dict, list)):
         context = None
